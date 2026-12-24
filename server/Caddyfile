@@ -1,0 +1,12 @@
+{$DOMAIN} {
+	# affiches (images) envoyees aux clients par l'agent
+	handle_path /affiches/* {
+		root * /srv/affiches
+		file_server
+	}
+
+	# tout le reste va vers n8n
+	handle {
+		reverse_proxy n8n:5678
+	}
+}
