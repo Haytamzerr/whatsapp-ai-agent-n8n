@@ -49,10 +49,11 @@ Astuce : pour saisir un secret sans qu'il s'affiche ni reste dans l'historique :
 ## 3. Importer le workflow et le prompt
 
 1. n8n > Create workflow > menu ... > **Import from file** > `n8n/workflow.json`.
-2. Noeud **Modele IA** (Google Gemini) : créez la credential avec votre clé Gemini. Modèle conseillé : le plus récent « Flash-Lite » gratuit (rapide et peu surchargé). Activez Retry On Fail.
-3. Remplissez `prompts/system_prompt_template.md` avec vos informations (voir `prompts/exemple_agence_fictive.md`) et collez-le dans le noeud **Agent IA** > Options > System Message, en mode Expression (il commence par `=`).
+2. Créez la credential **Google Gemini (PaLM) API** avec votre clé Gemini et choisissez-la dans les noeuds **Google Gemini Chat Model** (modèle principal), **Google Gemini Chat Model1** (modèle de secours, utilisé si le premier échoue) et **Transcrire** (messages vocaux). Modèles conseillés : le Flash-Lite gratuit le plus récent, et un plus ancien en secours.
+3. Remplissez `prompts/system_prompt_template.md` avec vos informations (voir `prompts/exemple_agence_fictive.md`) et collez-le dans le noeud **AI Agent** > Options > System Message, en mode Expression (il commence par `=`). Le workflow importé contient déjà le modèle vide.
 4. Déposez vos images dans `server/affiches/` et déclarez-les dans le noeud **Preparer la reponse** (objet `AFFICHES`) et dans la section AFFICHES du prompt.
-5. Testez d'abord l'agent seul avec un Chat Trigger : posez-lui 10 questions pièges (prix d'une option qui n'existe pas, « tu es un robot ? », demande hors catalogue). Corrigez le prompt jusqu'à zéro invention.
+5. Adaptez le texte du noeud **Message de secours** (envoyé au client si l'IA ne répond pas).
+6. Testez d'abord l'agent seul avec un Chat Trigger : posez-lui 10 questions pièges (prix d'une option qui n'existe pas, « tu es un robot ? », demande hors catalogue). Corrigez le prompt jusqu'à zéro invention.
 
 ## 4. L'app Meta
 
@@ -74,7 +75,7 @@ WhatsApp > Configuration de l'API : Meta fournit un numéro de test gratuit. Ajo
 1. business.facebook.com > Paramètres > Utilisateurs > **Utilisateurs système** > Ajouter (rôle Admin).
 2. Attribuez-lui l'app et le compte WhatsApp (contrôle total). Pour un numéro en coexistence, le compte apparaît sous **Comptes de messagerie > Comptes associés**.
 3. Générer un jeton : app choisie, expiration **Jamais**, autorisations `whatsapp_business_messaging` et `whatsapp_business_management`.
-4. Dans n8n, créez une credential **Header Auth** (Name : `Authorization`, Value : `Bearer VOTRE_JETON`) et choisissez-la dans tous les noeuds HTTP qui appellent graph.facebook.com. Le jeton ne doit jamais être écrit en clair dans un noeud.
+4. Dans n8n, créez une credential **Header Auth** nommée `WhatsApp token` (Name : `Authorization`, Value : `Bearer VOTRE_JETON`) et choisissez-la dans les 6 noeuds HTTP (Envoyer la reponse, Envoyer l'affiche, Alerte conseiller, Message de secours, URL du vocal, Telecharger le vocal). Le jeton ne doit jamais être écrit en clair dans un noeud.
 
 ## 7. Garder le numéro existant : la coexistence
 
